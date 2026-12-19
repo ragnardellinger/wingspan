@@ -4,7 +4,7 @@
 // slot is right in front of the nose.
 export const VIEW_W = 1280;
 export const VIEW_H = 720;
-export const PX_PER_M = 43;          // screen pixels per metre at the slot plane
+export const PX_PER_M = 47;          // screen pixels per metre at the slot plane
 export const WING_HALF_M = 5.5;      // half the 11 m wingspan, centre to tip
 export const SLOT_HALF_LEN_M = 7.2;  // half the long axis of a slot opening
 export const CLIP_TOLERANCE_M = 0.28; // forgiving margin before a tip counts as rock
@@ -32,11 +32,11 @@ export function seededRandom(seed) {
 // slot glow, cream aircraft. Dusk only shifts the sky and light.
 export const PALETTE = {
   day: {
-    skyTop: '#5fb6dd', skyMid: '#a8d8e8', skyLow: '#f2d9a7',
-    sun: '#fff3c4', mesaFar: '#b98a68', mesaNear: '#9c6b4a',
-    wallDark: '#6e3f27', wallMid: '#8a5233', wallLight: '#a96f45',
-    pillarDark: '#5f3620', pillarMid: '#7d4a2c', pillarLight: '#9a6238',
-    river: '#2e8f96', riverLight: '#7fd4d8',
+    skyTop: '#2e7cb4', skyMid: '#8ec9de', skyLow: '#f6d9a0',
+    sun: '#fff3c4', mesaFar: '#c09a7e', mesaNear: '#8a5f42',
+    wallDark: '#4a2a18', wallMid: '#71432a', wallLight: '#9c653c',
+    pillarDark: '#3a2113', pillarMid: '#683e24', pillarLight: '#a26a3e',
+    river: '#24555e', riverLight: '#6fc4cc',
     tree: '#2f5d3a', cloud: 'rgba(255,252,244,0.92)',
   },
   dusk: {

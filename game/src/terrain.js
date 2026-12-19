@@ -35,33 +35,30 @@ export function drawBackdrop(ctx, scene) {
   ctx.fillRect(0, 0, 1280, 720);
 
   // Sun with a soft halo, parked clear of the subject.
-  const sunX = scene.palette === 'dusk' ? 1052 : 176;
-  const sunY = scene.palette === 'dusk' ? 300 : 108;
-  const halo = ctx.createRadialGradient(sunX, sunY, 8, sunX, sunY, 130);
-  halo.addColorStop(0, 'rgba(255,240,190,0.85)');
+  const sunX = scene.palette === 'dusk' ? 1052 : 332;
+  const sunY = scene.palette === 'dusk' ? 300 : 62;
+  const halo = ctx.createRadialGradient(sunX, sunY, 8, sunX, sunY, 92);
+  halo.addColorStop(0, 'rgba(255,240,190,0.70)');
   halo.addColorStop(1, 'rgba(255,240,190,0)');
   ctx.fillStyle = halo;
-  ctx.fillRect(sunX - 140, sunY - 140, 280, 280);
+  ctx.fillRect(sunX - 100, sunY - 100, 200, 200);
   ctx.fillStyle = p.sun;
-  ctx.beginPath(); ctx.arc(sunX, sunY, 34, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.arc(sunX, sunY, 27, 0, Math.PI * 2); ctx.fill();
 
-  cloud(ctx, 300, 92, 1.0, p.cloud);
-  cloud(ctx, 1010, 76, 1.25, p.cloud);
-  cloud(ctx, 1130, 168, 0.8, p.cloud);
-  cloud(ctx, 120, 210, 0.75, p.cloud);
-
+  cloud(ctx, 905, 58, 0.85, p.cloud);
+  cloud(ctx, 238, 40, 0.55, p.cloud);
   // Interest inside the slot's sky strip, only while flying the gates (on
   // the title screen it would sit behind the lettering): sunlight spilling
   // through the passage — a glow, no second sun disc — and two small
   // clouds kept clear of the wingtips and propeller arc.
   if (scene.throughSlot) {
     if (scene.palette !== 'dusk') {
-      const glow = ctx.createRadialGradient(562, 128, 4, 562, 128, 96);
+      const glow = ctx.createRadialGradient(606, 116, 4, 606, 116, 96);
       glow.addColorStop(0, 'rgba(255,242,196,0.85)');
       glow.addColorStop(0.4, 'rgba(255,232,170,0.40)');
       glow.addColorStop(1, 'rgba(255,232,170,0)');
       ctx.fillStyle = glow;
-      ctx.fillRect(456, 22, 212, 212);
+      ctx.fillRect(500, 10, 212, 212);
     }
     cloud(ctx, 542, 178, 0.52, p.cloud);
     cloud(ctx, 548, 316, 0.40, p.cloud);
@@ -73,8 +70,8 @@ export function drawBackdrop(ctx, scene) {
   // A nearer hazy mesa framed by the slot, behind the runway threshold,
   // with a strata line so the far opening has a horizon of its own.
   if (scene.throughSlot) {
-  ctx.globalAlpha = 0.88;
-  ctx.fillStyle = p.mesaFar;
+  ctx.globalAlpha = 0.92;
+  ctx.fillStyle = p.mesaNear;
   ctx.beginPath();
   const mesaPts = [[452, 452], [512, 388], [606, 388], [640, 416], [692, 384], [784, 384], [828, 452]];
   mesaPts.forEach(([x, y], i) => (i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y)));
@@ -123,7 +120,7 @@ export function drawBackdrop(ctx, scene) {
       ctx.lineTo(edge, wy + thick);
       ctx.closePath();
       ctx.fill();
-      ctx.strokeStyle = 'rgba(46,24,14,0.28)';
+      ctx.strokeStyle = 'rgba(46,24,14,0.18)';
       ctx.lineWidth = 4;
       ctx.beginPath();
       ctx.moveTo(edge, wy);
@@ -153,7 +150,7 @@ export function drawBackdrop(ctx, scene) {
   }
 
   // Valley floor and the river ribbon winding out of the slot.
-  ctx.fillStyle = scene.palette === 'dusk' ? '#5c4038' : '#8a6a44';
+  ctx.fillStyle = scene.palette === 'dusk' ? '#4c342c' : '#64452a';
   ctx.beginPath();
   ctx.moveTo(435, horizon);
   ctx.lineTo(845, horizon);
@@ -161,35 +158,52 @@ export function drawBackdrop(ctx, scene) {
   ctx.lineTo(310, 720);
   ctx.closePath();
   ctx.fill();
+  // Converging floor seams: the valley floor rushing under the plane.
+  ctx.save();
+  ctx.clip();
+  ctx.strokeStyle = 'rgba(30,16,8,0.18)';
+  ctx.lineWidth = 3;
+  for (const dx of [-260, -120, 120, 260]) {
+    ctx.beginPath();
+    ctx.moveTo(640 + dx * 0.18, horizon);
+    ctx.lineTo(640 + dx * 1.9, 720);
+    ctx.stroke();
+  }
+  const floorShade = ctx.createLinearGradient(0, horizon, 0, 720);
+  floorShade.addColorStop(0, 'rgba(255,214,160,0.16)');
+  floorShade.addColorStop(1, 'rgba(20,10,5,0.38)');
+  ctx.fillStyle = floorShade;
+  ctx.fillRect(300, horizon, 680, 280);
+  ctx.restore();
   ctx.fillStyle = p.river;
   ctx.beginPath();
-  ctx.moveTo(590, horizon + 4);
-  ctx.bezierCurveTo(552, 540, 668, 590, 596, 720);
-  ctx.lineTo(466, 720);
-  ctx.bezierCurveTo(532, 600, 498, 535, 550, horizon + 4);
+  ctx.moveTo(614, horizon + 4);
+  ctx.bezierCurveTo(606, 535, 612, 610, 588, 720);
+  ctx.lineTo(532, 720);
+  ctx.bezierCurveTo(566, 605, 584, 535, 598, horizon + 4);
   ctx.closePath();
   ctx.fill();
   ctx.strokeStyle = p.riverLight;
   ctx.lineWidth = 4;
   ctx.globalAlpha = 0.65;
   ctx.beginPath();
-  ctx.moveTo(562, horizon + 14);
-  ctx.bezierCurveTo(524, 545, 626, 600, 538, 712);
+  ctx.moveTo(606, horizon + 14);
+  ctx.bezierCurveTo(596, 545, 592, 610, 562, 712);
   ctx.stroke();
   ctx.globalAlpha = 1;
   // Sun sparkle on the water: short bright dashes along the ribbon.
-  ctx.strokeStyle = 'rgba(255,250,220,0.85)';
+  ctx.strokeStyle = 'rgba(255,250,220,0.5)';
   ctx.lineCap = 'round';
   const sparkRand = seededRandom(2026);
-  for (let i = 0; i < 16; i++) {
+  for (let i = 0; i < 9; i++) {
     const t = sparkRand();
     const y = horizon + 22 + t * 240;
-    const cx = 566 - Math.sin(t * 4.2) * 34 + (sparkRand() - 0.5) * 44;
+    const cx = 602 - t * 42 - Math.sin(t * 4.2) * 10 + (sparkRand() - 0.5) * 22;
     ctx.lineWidth = 2 + t * 2.4;
     ctx.globalAlpha = 0.35 + sparkRand() * 0.5;
     ctx.beginPath();
-    ctx.moveTo(cx - 6 - t * 12, y);
-    ctx.lineTo(cx + 6 + t * 12, y + 2);
+    ctx.moveTo(cx - 4 - t * 7, y);
+    ctx.lineTo(cx + 4 + t * 7, y + 5 + t * 4);
     ctx.stroke();
   }
   ctx.globalAlpha = 1;
@@ -197,14 +211,14 @@ export function drawBackdrop(ctx, scene) {
   // Scrub dots on the valley floor for ground speed reference.
   const rand = seededRandom(777);
   ctx.fillStyle = p.tree;
-  for (let i = 0; i < 46; i++) {
+  for (let i = 0; i < 34; i++) {
     const t = rand();
     const y = horizon + 14 + t * 250;
     const spread = 60 + t * 330;
     const x = 640 + (rand() - 0.5) * 2 * spread;
-    if (Math.abs(x - 640) < 52 && y > 500) continue; // keep the runway clear
+    if (Math.abs(x - 612) < 46 && y > 500) continue; // keep the river clear
     ctx.beginPath();
-    ctx.ellipse(x, y, 4 + t * 9, 3 + t * 6, 0, 0, Math.PI * 2);
+    ctx.ellipse(x, y, 3 + t * 6, 2 + t * 4, 0, 0, Math.PI * 2);
     ctx.fill();
   }
 }
@@ -326,13 +340,13 @@ export function drawForeground(ctx, paletteName) {
     const steps = 6;
     for (let i = 0; i <= steps; i++) {
       const t = i / steps;
-      crest.push([edge - side * t * 300, 512 + t * 128 + (rand() - 0.5) * 26 - Math.sin(t * Math.PI) * 34]);
+      crest.push([edge - side * t * 262, 556 + t * 104 + (rand() - 0.5) * 22 - Math.sin(t * Math.PI) * 26]);
     }
     ctx.fillStyle = paletteName === 'dusk' ? '#33202a' : '#472818';
     ctx.beginPath();
     ctx.moveTo(edge, 720);
     for (const [x, y] of crest) ctx.lineTo(x, y);
-    ctx.lineTo(edge - side * 330, 720);
+    ctx.lineTo(edge - side * 292, 720);
     ctx.closePath();
     ctx.fill();
     ctx.save();
@@ -344,7 +358,7 @@ export function drawForeground(ctx, paletteName) {
       ctx.lineWidth = 7 + rand() * 8;
       ctx.beginPath();
       ctx.moveTo(edge, y);
-      ctx.lineTo(edge - side * 330, y + 96);
+      ctx.lineTo(edge - side * 292, y + 96);
       ctx.stroke();
     }
     // Facets and scree blocks.
@@ -376,7 +390,7 @@ export function drawForeground(ctx, paletteName) {
 export function drawPlaneShadow(ctx, x, y, rollDeg, alpha) {
   if (alpha <= 0.01) return;
   ctx.save();
-  ctx.translate(x + 188, y + 34);
+  ctx.translate(x + 205, y + 34);
   ctx.transform(1, 0.16, -0.10, 1, 0, 0); // skew onto the wall plane
   ctx.rotate((rollDeg * Math.PI) / 180);
   ctx.fillStyle = `rgba(26,13,6,${alpha})`;
@@ -384,18 +398,18 @@ export function drawPlaneShadow(ctx, x, y, rollDeg, alpha) {
   ctx.shadowBlur = 18;
   // Wing capsule, a touch shorter than the real wing.
   ctx.beginPath();
-  ctx.roundRect(-208, -27, 416, 54, 27);
+  ctx.roundRect(-232, -27, 464, 54, 27);
   ctx.fill();
   ctx.restore();
-  // Fuselage shadow blob along its diagonal.
+  // Fuselage shadow along the chase axis: short, steep, tail-heavy.
   ctx.save();
-  ctx.translate(x + 188, y + 34);
-  ctx.rotate((-31 * Math.PI) / 180);
+  ctx.translate(x + 194, y + 40);
+  ctx.rotate(Math.atan2(-0.50, 0.24));
   ctx.fillStyle = `rgba(26,13,6,${alpha * 0.9})`;
   ctx.shadowColor = `rgba(26,13,6,${alpha})`;
   ctx.shadowBlur = 16;
   ctx.beginPath();
-  ctx.ellipse(0, 0, 128, 34, 0, 0, Math.PI * 2);
+  ctx.ellipse(0, 0, 105, 29, 0, 0, Math.PI * 2);
   ctx.fill();
   ctx.restore();
 }
@@ -419,4 +433,15 @@ export function drawSpeedLines(ctx, time, amount) {
     ctx.stroke();
   }
   ctx.restore();
+}
+
+// Soft corner vignette: canyon drama at the frame edges, the slot and
+// aircraft untouched in the middle. Drawn under plane and HUD.
+export function drawVignette(ctx) {
+  const g = ctx.createRadialGradient(640, 348, 330, 640, 360, 820);
+  g.addColorStop(0, 'rgba(16,8,4,0)');
+  g.addColorStop(0.72, 'rgba(16,8,4,0.14)');
+  g.addColorStop(1, 'rgba(12,6,3,0.42)');
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, 1280, 720);
 }

@@ -5,11 +5,11 @@
 // clips cost hull, boost costs fuel, and the run ends with a landing on the
 // valley runway. Rendering lives in terrain/gates/plane/hud; this file
 // owns time, decisions and consequences.
-import { VIEW_W, VIEW_H, PX_PER_M, GATE_COUNT, HULL_MAX, FUEL_MAX, clamp, deg, WARN, AMBER, TEAL } from './config.js';
+import { VIEW_W, VIEW_H, PX_PER_M, WING_HALF_M, GATE_COUNT, HULL_MAX, FUEL_MAX, clamp, deg, WARN, AMBER, TEAL } from './config.js';
 import { createInput } from './input.js';
 import { createAudio } from './audio.js';
 import { buildCourse, evaluateCrossing, drawGate, drawClearanceLabels } from './gates.js';
-import { drawBackdrop, drawRunway, drawGustStreaks, drawSpeedLines, drawForeground, drawPlaneShadow } from './terrain.js';
+import { drawBackdrop, drawRunway, drawGustStreaks, drawSpeedLines, drawForeground, drawPlaneShadow, drawVignette } from './terrain.js';
 import { drawPlane } from './plane.js';
 import { drawHud, drawTitle, drawEnd, drawPauseHelp } from './hud.js';
 
@@ -114,8 +114,8 @@ function crossGate(gate) {
     state.streak = 0;
     state.shake = 16;
     const sign = verdict.clipTip === 0 ? 1 : -1;
-    const tipX = c.x + Math.cos(deg(state.roll)) * 236 * sign;
-    const tipY = c.y + Math.sin(deg(state.roll)) * 236 * sign;
+    const tipX = c.x + Math.cos(deg(state.roll)) * WING_HALF_M * PX_PER_M * sign;
+    const tipY = c.y + Math.sin(deg(state.roll)) * WING_HALF_M * PX_PER_M * sign;
     spawnSparks(tipX, tipY, WARN, 34);
     spawnSparks(tipX, tipY, AMBER, 20);
     audio.clip();
@@ -251,7 +251,7 @@ function update(dt) {
   if (state.hull < HULL_MAX && Math.random() < dt * 22) {
     const c = planeScreen();
     state.particles.push({
-      x: c.x - 90, y: c.y + 40, vx: -70, vy: -24,
+      x: c.x - 58, y: c.y + 82, vx: -46, vy: 30,
       t: 0.9, colour: 'rgba(60,54,50,0.55)', r: 7 + Math.random() * 7,
     });
   }
@@ -266,7 +266,6 @@ function render() {
   if (state.phase === 'runway') {
     drawRunway(ctx, clamp(1.18 - state.runwayDist / 850, 0.16, 1), state.palette);
   } else {
-    drawRunway(ctx, 0.1, state.palette); // the strip waiting beyond the slots
     const gate = state.course[state.gateIndex];
     if (gate) drawGate(ctx, gate, state.gateDist, VIEW_W, VIEW_H, state.palette, state.gateIndex);
   }
@@ -276,9 +275,10 @@ function render() {
   // behind the aircraft and HUD, clear of the subject.
   if (state.mode === 'play') {
     if (state.phase === 'gates') {
-      drawPlaneShadow(ctx, c.x, c.y, state.roll, clamp(1 - state.gateDist / 130, 0, 1) * 0.26);
+      drawPlaneShadow(ctx, c.x, c.y, state.roll, clamp(1 - state.gateDist / 130, 0, 1) * 0.16);
     }
     drawForeground(ctx, state.palette);
+    drawVignette(ctx);
   }
   if (state.gustActive) {
     const gate = state.course[state.gateIndex];
@@ -287,7 +287,7 @@ function render() {
   if (state.boost) drawSpeedLines(ctx, state.time, 1);
   drawPlane(ctx, c.x, c.y, {
     roll: state.roll, time: state.time, boost: state.boost,
-    damage: HULL_MAX - state.hull, shake: 0,
+    damage: HULL_MAX - state.hull, shake: 0, gear: state.phase === 'runway',
     scale: state.mode === 'title' ? (state.planeScale || 1) : 1,
   });
   // Particles over the aircraft: sparks and smoke.
@@ -297,9 +297,9 @@ function render() {
     ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
   }
   ctx.globalAlpha = 1;
-  if (state.phase === 'gates' && state.mode === 'play' && state.gateDist < 30) {
+  if (state.phase === 'gates' && state.mode === 'play' && state.gateDist < 40) {
     const gate = state.course[state.gateIndex];
-    if (gate) drawClearanceLabels(ctx, state, gate, c);
+    if (gate) drawClearanceLabels(ctx, state, gate, c, state.gateDist, VIEW_W, VIEW_H);
   }
   ctx.restore();
 
@@ -319,7 +319,7 @@ function applyShot(name) {
   if (name === 'cover') {
     Object.assign(state, {
       mode: 'play', gateIndex: 3, gateDist: 1.6, phase: 'gates', palette: 'day',
-      px: 0.2, py: 0, roll: 90, throttle: 0.72, speedKt: 118, alt: 1240,
+      px: 0, py: -0.1, roll: 90, throttle: 0.72, speedKt: 118, alt: 1240,
       heading: 42, fuel: 72, hull: 3, score: 1840, streak: 3, passed: 3, clips: 0,
     });
     state.course[3] = { angle: 90, width: 3.6, cx: 0, cy: 0, gust: 0, spacing: 270 };
@@ -341,7 +341,7 @@ function applyShot(name) {
   } else if (name === 'title') {
     Object.assign(state, {
       mode: 'title', gateIndex: 0, gateDist: 64, phase: 'gates', palette: 'day',
-      px: 0, py: 0.85, roll: 90, planeScale: 0.9, throttle: 0.62, speedKt: 110, alt: 1150,
+      px: 0, py: 0.85, roll: 90, planeScale: 0.82, throttle: 0.62, speedKt: 110, alt: 1150,
       heading: 42, fuel: 100, hull: 3, score: 0, best: Math.max(state.best, 2840),
     });
     state.course[0] = { angle: 90, width: 4.3, cx: 0, cy: 0, gust: 0, spacing: 290 };
